@@ -577,7 +577,7 @@ function startHost(DATA) {
     }
     if (state.rootUrl) $('rootLink').href = state.rootUrl; else $('rootLink').style.display = 'none';
 
-    state.events.forEach(function (ev) { ev.link = SITE_URL + '?e=' + encodeURIComponent(ev.key); });
+    state.events.forEach(function (ev) { ev.link = state.events.length === 1 ? SITE_URL : SITE_URL + '?e=' + encodeURIComponent(ev.key); });
 
     // Events
     var box = $('events');
