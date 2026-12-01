@@ -144,7 +144,7 @@
   <div class="art-bottom"><img id="artBottom" alt=""></div>
   <div class="wrap form">
     <div class="card" id="uploader">
-      <label class="field" for="guest">Your name (optional)</label>
+      <label class="field" for="guest">Your name</label>
       <input type="text" id="guest" maxlength="40" autocomplete="name" placeholder="So we know who to thank">
       <label class="field" for="email">Your email (optional)</label>
       <input type="email" id="email" maxlength="120" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="So we can send you the photos">
@@ -254,15 +254,21 @@ function startGuest(DATA) {
     try { localStorage.setItem('epd_guest', $('guest').value.trim()); } catch (e) {}
   });
 
+  function checkGuest() {
+    var name = $('guest').value.trim(), mail = $('email').value.trim();
+    if (!name) { showNotice('Please add your name first.'); $('guest').focus(); return false; }
+    if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { showNotice('Please check your email address, or leave it blank.'); $('email').focus(); return false; }
+    return true;
+  }
+
+  $('pickLabel').addEventListener('click', function (e) {
+    if (!checkGuest()) e.preventDefault();
+  });
+
   $('files').addEventListener('change', function () {
     var picked = Array.prototype.slice.call(this.files || []);
     this.value = '';
-    var mail = $('email').value.trim();
-    if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
-      showNotice('Please check your email address, or leave it blank.');
-      $('email').focus();
-      return;
-    }
+    if (!checkGuest()) return;
     addFiles(picked);
   });
 
