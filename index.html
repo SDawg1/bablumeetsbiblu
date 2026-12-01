@@ -65,6 +65,26 @@
   .dock .sub { color: var(--muted); font-style: italic; }
   .dock .bar { margin-top: 0; height: 6px; }
   .closed { text-align: center; color: var(--muted); font-style: italic; }
+  /* Compact layout: artwork, names, skyline and the upload button all fit on the first screen of a phone. */
+  .page { padding-bottom: 40px; }
+  .art-top { aspect-ratio: 820 / 372; }
+  .art-top img { object-position: center top; -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent); mask-image: linear-gradient(to bottom, #000 82%, transparent); }
+  .invite { top: 66%; left: 10%; right: 10%; }
+  .lead-navy { margin-top: 4px; }
+  h1.names { font-size: clamp(23px, 7.2vw, 40px); letter-spacing: .08em; line-height: 1.25; margin-top: 4px; white-space: nowrap; }
+  h1.names span { display: inline; }
+  h1.names .amp { font-size: 1.2em; margin: 0 .2em; line-height: 0; }
+  .date { margin-top: 2px; font-size: clamp(11px, 3.1vw, 15px); }
+  .art-bottom { aspect-ratio: 760 / 230; margin-top: 4px; -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 24%); mask-image: linear-gradient(to bottom, transparent 0, #000 24%); }
+  .art-bottom img { object-position: center 8%; }
+  .wrap.form { margin-top: -18px; position: relative; }
+  .card { padding: 14px 16px; box-shadow: 0 8px 24px rgba(30, 40, 87, .16); }
+  label.field { margin-bottom: 5px; font-size: 10px; }
+  input[type=text], input[type=email] { padding: 9px 12px; margin-bottom: 10px; font-size: 17px; }
+  .pick { padding: 15px 12px; }
+  .hint { margin-top: 8px; font-size: 14px; }
+  .message { margin: 14px auto 0; font-size: 17px; }
+  .message:empty { display: none; }
 </style>
 <style id="cssHost">
   :root { --accent: #7a4b3a; --ink: #2b2622; --muted: #7a7068; --paper: #f6f1ea; --line: #e6ddd2; --card: #fffdfa; --ok: #3f7d58; --bad: #b3402e; }
@@ -118,12 +138,11 @@
     </div>
   </div>
   <div class="wrap">
-    <div class="orn"><i></i></div>
     <h1 class="names caps"><span>Sanin</span><span class="amp">&amp;</span><span>Shivani</span></h1>
-    <div class="orn"><i></i></div>
     <p class="date caps">Sunday, 6th December 2026</p>
-    <p class="message" id="message"></p>
-
+  </div>
+  <div class="art-bottom"><img id="artBottom" alt=""></div>
+  <div class="wrap form">
     <div class="card" id="uploader">
       <label class="field" for="guest">Your name (optional)</label>
       <input type="text" id="guest" maxlength="40" autocomplete="name" placeholder="So we know who to thank">
@@ -131,16 +150,15 @@
       <input type="email" id="email" maxlength="120" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="So we can send you the photos">
       <label class="pick" id="pickLabel" for="files">Choose photos and videos</label>
       <input class="visually-hidden" type="file" id="files" multiple accept="image/*,video/*">
-      <p class="hint">Full quality. No app or account needed.</p>
       <div class="notice" id="notice"></div>
     </div>
 
     <div class="card closed" id="closed" style="display:none">This album is no longer accepting uploads. Thank you for celebrating with us.</div>
+    <p class="message" id="message"></p>
 
     <div class="thanks" id="thanks"><strong>Thank you!</strong><span id="thanksText"></span></div>
     <ul class="list" id="list"></ul>
   </div>
-  <div class="art-bottom"><img id="artBottom" alt=""></div>
 </div>
 
 <div class="dock" id="dock"><div class="inner">
@@ -219,7 +237,7 @@ function startGuest(DATA) {
 
   document.documentElement.style.setProperty('--accent', D.accent || '#7a4b3a');
   $('title').textContent = D.name;
-  $('message').textContent = D.message || 'Add the photos and videos you took. They come straight to us.';
+  $('message').textContent = D.message || '';
 
   if (!D.open) {
     $('uploader').style.display = 'none';
