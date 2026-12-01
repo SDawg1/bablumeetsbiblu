@@ -670,6 +670,9 @@ function startHost(DATA) {
   render(DATA.state);
 }
 
+// Switching between the guest page and the host page in the same tab reloads the right view.
+window.addEventListener('hashchange', function () { window.location.reload(); });
+
 (function () {
   var boot = document.getElementById('boot');
   function fail(err) {
