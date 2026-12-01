@@ -33,9 +33,9 @@
   .message { color: var(--muted); font-style: italic; font-size: 19px; margin: 14px auto 20px; max-width: 400px; white-space: pre-line; overflow-wrap: anywhere; }
   .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; text-align: left; box-shadow: 0 6px 22px rgba(156, 111, 39, .08); }
   label.field { display: block; font-family: Cinzel, serif; text-transform: uppercase; font-size: 11px; letter-spacing: .18em; color: var(--gold); margin-bottom: 7px; }
-  input[type=text] { width: 100%; font: inherit; font-size: 18px; color: var(--navy); background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; outline: none; }
-  input[type=text]:focus { border-color: var(--gold); }
-  input[type=text]::placeholder { color: #a9a3ad; font-style: italic; }
+  input[type=text], input[type=email] { width: 100%; font: inherit; font-size: 18px; color: var(--navy); background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; margin-bottom: 16px; outline: none; }
+  input[type=text]:focus, input[type=email]:focus { border-color: var(--gold); }
+  input[type=text]::placeholder, input[type=email]::placeholder { color: #a9a3ad; font-style: italic; }
   .pick { display: block; width: 100%; text-align: center; background: linear-gradient(180deg, #b98c3d, #96691f); color: #fffaf0; font-family: Cinzel, serif; text-transform: uppercase; font-weight: 600; font-size: 14px; letter-spacing: .1em; border: 0; border-radius: 12px; padding: 18px 14px; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255, 244, 214, .45), 0 4px 14px rgba(150, 105, 31, .28); -webkit-tap-highlight-color: transparent; }
   .pick:active { transform: translateY(1px); }
   .pick.secondary { background: transparent; color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
@@ -127,6 +127,8 @@
     <div class="card" id="uploader">
       <label class="field" for="guest">Your name (optional)</label>
       <input type="text" id="guest" maxlength="40" autocomplete="name" placeholder="So we know who to thank">
+      <label class="field" for="email">Your email (optional)</label>
+      <input type="email" id="email" maxlength="120" autocomplete="email" inputmode="email" autocapitalize="off" placeholder="So we can send you the photos">
       <label class="pick" id="pickLabel" for="files">Choose photos and videos</label>
       <input class="visually-hidden" type="file" id="files" multiple accept="image/*,video/*">
       <p class="hint">Full quality. No app or account needed.</p>
@@ -226,6 +228,10 @@ function startGuest(DATA) {
   }
 
   try { $('guest').value = localStorage.getItem('epd_guest') || ''; } catch (e) {}
+  try { $('email').value = localStorage.getItem('epd_email') || ''; } catch (e) {}
+  $('email').addEventListener('change', function () {
+    try { localStorage.setItem('epd_email', $('email').value.trim()); } catch (e) {}
+  });
   $('guest').addEventListener('change', function () {
     try { localStorage.setItem('epd_guest', $('guest').value.trim()); } catch (e) {}
   });
@@ -233,6 +239,12 @@ function startGuest(DATA) {
   $('files').addEventListener('change', function () {
     var picked = Array.prototype.slice.call(this.files || []);
     this.value = '';
+    var mail = $('email').value.trim();
+    if (mail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
+      showNotice('Please check your email address, or leave it blank.');
+      $('email').focus();
+      return;
+    }
     addFiles(picked);
   });
 
@@ -400,6 +412,7 @@ function startGuest(DATA) {
       type: file.type || '',
       size: total,
       guest: $('guest').value.trim(),
+      email: $('email').value.trim(),
       origin: window.location.origin
     }], 4);
     var url = session.url;
@@ -602,6 +615,22 @@ function startHost(DATA) {
       });
       actions.appendChild(remove);
       info.appendChild(actions);
+      var mails = ev.guestEmails || [];
+      info.appendChild(el('label', null, 'Guest emails collected: ' + mails.length));
+      if (mails.length) {
+        var mailRow = el('div', 'linkrow');
+        var mailBox = document.createElement('input'); mailBox.type = 'text'; mailBox.readOnly = true; mailBox.value = mails.join(', ');
+        var mailCopy = el('button', 'ghost', 'Copy all'); mailCopy.type = 'button';
+        mailCopy.addEventListener('click', function () { copyFrom(mailBox, mailCopy); });
+        mailRow.appendChild(mailBox); mailRow.appendChild(mailCopy);
+        info.appendChild(mailRow);
+        if (ev.guestListUrl) {
+          var mailLink = el('a', 'btn ghost', 'Open guest list (names and emails)'); mailLink.href = ev.guestListUrl; mailLink.target = '_blank'; mailLink.rel = 'noopener'; mailLink.style.marginTop = '8px';
+          info.appendChild(mailLink);
+        }
+      } else {
+        info.appendChild(el('p', 'small', 'Emails that guests choose to leave will appear here.'));
+      }
       if (hasQr) info.appendChild(el('p', 'small', 'If the download button does nothing, right-click the QR code (or press and hold on a phone) and choose Save image.'));
 
       wrap.appendChild(qrBox); wrap.appendChild(info);
